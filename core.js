@@ -96,6 +96,38 @@
     return { entradas, salidas };
   }
 
+  function summarizeLoans(loans, from, to, period) {
+    const groups = new Map();
+    function inRange(date) {
+      return date && (!from || date >= from) && (!to || date <= to);
+    }
+    function groupFor(date, loan) {
+      const key = `${periodKey(date, period)}\u0000${loan.worker}`;
+      const group = groups.get(key) || {
+        period: periodKey(date, period),
+        worker: loan.worker,
+        tools: new Set(),
+        loans: 0,
+        returns: 0,
+        pending: 0
+      };
+      group.tools.add(loan.tool);
+      groups.set(key, group);
+      return group;
+    }
+    loans.forEach((loan) => {
+      if (inRange(loan.deliveryDate)) {
+        const group = groupFor(loan.deliveryDate, loan);
+        group.loans++;
+        if (!loan.returnDate) group.pending++;
+      }
+      if (inRange(loan.returnDate)) groupFor(loan.returnDate, loan).returns++;
+    });
+    return [...groups.values()]
+      .map((group) => ({ ...group, tools: [...group.tools].sort().join(", ") }))
+      .sort((a, b) => b.period.localeCompare(a.period) || a.worker.localeCompare(b.worker));
+  }
+
   function periodKey(date, period) {
     return period === "monthly" ? String(date).slice(0, 7) : String(date).slice(0, 10);
   }
@@ -108,5 +140,5 @@
     }).join(";")).join("\r\n");
   }
 
-  return { parseCsv, parseInventoryCsv, applyMovement, summarizeMovements, periodKey, toCsv, numberValue };
+  return { parseCsv, parseInventoryCsv, applyMovement, summarizeMovements, summarizeLoans, periodKey, toCsv, numberValue };
 });

@@ -88,17 +88,33 @@
     return [...groups.values()].sort((a, b) => b.period.localeCompare(a.period));
   }
 
+  function loanReportData() {
+    const period = reportPeriod.value === "monthly" ? "monthly" : "daily";
+    return core.summarizeLoans(state.loans, reportFrom.value, reportTo.value, period);
+  }
+
   function renderReports() {
     const summary = core.summarizeMovements(state.movements, reportFrom.value, reportTo.value);
+    const loanRows = loanReportData();
+    const loanSummary = loanRows.reduce((totals, row) => ({
+      loans: totals.loans + row.loans,
+      returns: totals.returns + row.returns,
+      pending: totals.pending + row.pending
+    }), { loans: 0, returns: 0, pending: 0 });
     reportCards.innerHTML = `
       <div class="card">Entradas<strong>${summary.entradas.count}</strong></div>
       <div class="card">Cantidad entrada<strong>${summary.entradas.quantity}</strong></div>
       <div class="card">Salidas<strong>${summary.salidas.count}</strong></div>
       <div class="card">Cantidad salida<strong>${summary.salidas.quantity}</strong></div>
-      <div class="card">Préstamos activos<strong>${state.loans.filter((loan) => !loan.returnDate).length}</strong></div>`;
+      <div class="card">Préstamos<strong>${loanSummary.loans}</strong></div>
+      <div class="card">Devoluciones<strong>${loanSummary.returns}</strong></div>
+      <div class="card">Pendientes<strong>${loanSummary.pending}</strong></div>`;
     reportBody.innerHTML = reportData().map((row) =>
       `<tr><td>${escapeHtml(row.period)}</td><td>${row.entradas}</td><td>${row.entradaQuantity}</td><td>${row.salidas}</td><td>${row.salidaQuantity}</td></tr>`
     ).join("") || '<tr><td colspan="5">No hay movimientos en el período.</td></tr>';
+    loanReportBody.innerHTML = loanRows.map((row) =>
+      `<tr><td>${escapeHtml(row.period)}</td><td>${escapeHtml(row.worker)}</td><td>${escapeHtml(row.tools)}</td><td>${row.loans}</td><td>${row.returns}</td><td>${row.pending}</td></tr>`
+    ).join("") || '<tr><td colspan="6">No hay préstamos en el período.</td></tr>';
   }
 
   function renderMovementItems() {
@@ -196,6 +212,11 @@
     const rows = [["periodo","entradas","cantidad_entrada","salidas","cantidad_salida"], ...reportData().map((row) =>
       [row.period,row.entradas,row.entradaQuantity,row.salidas,row.salidaQuantity])];
     download(`informe-panol-${today}.csv`, core.toCsv(rows), "text/csv;charset=utf-8");
+  });
+  exportLoanCsvButton.addEventListener("click", () => {
+    const rows = [["periodo","trabajador","herramientas","prestamos","devoluciones","pendientes"], ...loanReportData().map((row) =>
+      [row.period,row.worker,row.tools,row.loans,row.returns,row.pending])];
+    download(`informe-prestamos-panol-${today}.csv`, core.toCsv(rows), "text/csv;charset=utf-8");
   });
   exportJsonButton.addEventListener("click", () => download(`informe-panol-${today}.json`, JSON.stringify({ inventory:state.inventory, movements:state.movements, loans:state.loans }, null, 2), "application/json"));
   printButton.addEventListener("click", () => window.print());

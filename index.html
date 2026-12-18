@@ -88,6 +88,7 @@
         <div><p class="eyebrow">Seguimiento</p><h2>Informes</h2></div>
         <div class="actions">
           <button class="secondary" id="exportCsvButton" type="button">Exportar CSV</button>
+          <button class="secondary" id="exportLoanCsvButton" type="button">Exportar préstamos CSV</button>
           <button class="secondary" id="exportJsonButton" type="button">Exportar JSON</button>
         </div>
       </div>
@@ -101,6 +102,13 @@
         <table>
           <thead><tr><th>Período</th><th>Entradas</th><th>Cantidad entrada</th><th>Salidas</th><th>Cantidad salida</th></tr></thead>
           <tbody id="reportBody"></tbody>
+        </table>
+      </div>
+      <h3>Préstamos por trabajador</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Período</th><th>Trabajador</th><th>Herramientas</th><th>Préstamos</th><th>Devoluciones</th><th>Pendientes</th></tr></thead>
+          <tbody id="loanReportBody"></tbody>
         </table>
       </div>
     </section>
