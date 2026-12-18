@@ -1,0 +1,8 @@
+{
+  "name": "control-panol-alstom",
+  "private": true,
+  "scripts": {
+    "test": "node --test core.test.js",
+    "start": "python3 -m http.server 8080"
+  }
+}
